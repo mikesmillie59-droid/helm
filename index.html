@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-helm-version="1.22.5">
+<html lang="en" data-helm-version="1.22.6">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<title>Helm — 1.22.5</title>
+<title>Helm — 1.22.6</title>
 <!-- Leaflet 1.9.4, BSD-2-Clause. License below. -->
 <style>
 /* required styles */
@@ -944,7 +944,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
   </dialog>
 
   <aside id="panel">
-    <header class="helm-header"><strong>Helm <small>1.22.5</small></strong><div class="header-buttons"><button id="nightToggle" aria-pressed="false" title="Night mode">Night</button><button id="openSettings" aria-haspopup="dialog">Settings</button></div></header>
+    <header class="helm-header"><strong>Helm <small>1.22.6</small></strong><div class="header-buttons"><button id="nightToggle" aria-pressed="false" title="Night mode">Night</button><button id="openSettings" aria-haspopup="dialog">Settings</button></div></header>
     <nav class="main-tabs" aria-label="Main views"><button id="navTab" class="on" aria-pressed="true">Navigation</button><button id="anchorTab" aria-pressed="false">Anchor watch</button></nav>
     <section id="anchorBanner" hidden aria-label="Anchor watch status"><strong id="anchorState" role="status"></strong><span id="anchorDistance"></span><button id="anchorMute" hidden>Silence for 1 minute</button></section>
     <section id="mobBanner" hidden aria-label="Man overboard">
@@ -1117,7 +1117,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
       <h3>Troubleshooting</h3>
       <p id="offlineStatus" class="status" role="status">Checking offline app…</p>
     </details>
-    <p class="reference-note">Helm 1.22.5 · Reference charts only; not a substitute for current official navigation charts. Charts need internet except in areas saved offline. Blank areas do not mean clear water.</p>
+    <p class="reference-note">Helm 1.22.6 · Reference charts only; not a substitute for current official navigation charts. Charts need internet except in areas saved offline. Blank areas do not mean clear water.</p>
   </div>
 </dialog>
 
@@ -1301,6 +1301,8 @@ document.getElementById('wpDelete').onclick=()=>{
 // ===================== 2b. Keeping saved places safe =====================
 // Safari can clear a website's storage after 7 days without use; Home Screen apps are exempt.
 const installedApp=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
+// The Home Screen tip only matters on iPad/iPhone (Safari's 7-day clean-up). iPadOS can report itself as a Mac, so also check for a touch screen.
+const appleMobile=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 if(navigator.storage?.persist)navigator.storage.persist().catch(()=>{});
 const settingTime=key=>{const n=Number(savedSetting(key));return Number.isFinite(n)&&n>0?n:0;};
 const ageText=t=>{const days=Math.floor((Date.now()-t)/86400000);return days<1?'today':days===1?'yesterday':days+' days ago';};
@@ -1310,7 +1312,7 @@ function updateSafety(){
   const unsaved=n>0&&(last===0||changed>last);
   const backupDue=unsaved&&(last===0||Date.now()-last>=14*86400000);
   const snoozed=Date.now()<settingTime('helm.backupSnoozeUntil');
-  const installAdvice=!installedApp&&n>0;
+  const installAdvice=appleMobile&&!installedApp&&n>0;
   document.getElementById('installAdvice').hidden=!installAdvice;
   const backupAdvice=document.getElementById('backupAdvice');
   backupAdvice.hidden=!backupDue;
@@ -1318,7 +1320,7 @@ function updateSafety(){
   document.getElementById('safetyBackup').hidden=!backupDue;
   document.getElementById('safetyNotice').hidden=snoozed||!(installAdvice||backupDue);
   document.getElementById('backupStatus').textContent=n+' saved place'+(n===1?'':'s')+'. Last backup: '+(last?ageText(last):'never')+
-    (unsaved&&last?' (changes since then)':'')+'. '+(installedApp?'Opened from the Home Screen, so Safari’s 7-day clean-up does not apply.':'Opened in the browser. Add Helm to the Home Screen to protect saved places.');
+    (unsaved&&last?' (changes since then)':'')+'. '+(installedApp?'Opened from the Home Screen, so Safari’s 7-day clean-up does not apply.':appleMobile?'Opened in the browser. Add Helm to the Home Screen to protect saved places.':'Saved places are kept in this browser on this device only. Back up to keep a copy.');
 }
 document.getElementById('safetyBackup').onclick=backupPoints;
 document.getElementById('safetyLater').onclick=()=>{storeSetting('helm.backupSnoozeUntil',String(Date.now()+7*86400000));updateSafety();};
@@ -2521,7 +2523,7 @@ async function checkOfflineApp(worker){
       channel.port1.onmessage=e=>{clearTimeout(timer);channel.port1.close();resolve(e.data);};
       worker.postMessage({type:'HELM_OFFLINE_STATUS'},[channel.port2]);
     });
-    offlineReady=result.version==='1.22.5'&&result.ready===true;showOfflineStatus();
+    offlineReady=result.version==='1.22.6'&&result.ready===true;showOfflineStatus();
   }catch(e){offlineReady=false;showOfflineStatus();}
 }
 async function registerOfflineApp(){
